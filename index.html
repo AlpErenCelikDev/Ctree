@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mutlu Yıllar!</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +16,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     overflow: hidden;
     image-rendering: pixelated;
+    -webkit-text-size-adjust: 100%;
   }
   #kar { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
   #baslat-butonu {
@@ -63,17 +64,17 @@
     animation: pop .3s steps(3) .15s both;
   }
 
-  /* GIF Stilleri */
+  /* ---------- Sabit GIF'ler (bilgisayar boyutları: büyük) ---------- */
   .gif-container {
     position: fixed;
     z-index: 1;
     pointer-events: none;
   }
 
-  /* Üstteki Fareler (Ağacın Yanları) */
+  /* Üstteki Fareler */
   .rat-top {
-    top: 50px;
-    width: 150px;
+    top: 40px;
+    width: clamp(130px, 12vw, 250px);
     mix-blend-mode: screen;
   }
   .rat-top-left { left: 5%; }
@@ -81,14 +82,18 @@
 
   /* Alttaki Peepo Christmas */
   .peepo-bottom {
-    bottom: 60px;
-    width: 80px;
+    bottom: 50px;
+    width: clamp(90px, 7.5vw, 160px);
   }
   .peepo-bottom-left { left: 10%; }
   .peepo-bottom-right { right: 10%; transform: scaleX(-1); }
 
-  /* Geyikler: fare (üst) ile kurbağa (alt) arasında, 20. saniyede belirir */
-  .deer { top: 50%; margin-top: -75px; width: 150px; opacity: 0; transition: opacity .5s steps(4); }
+  /* Geyikler: fare ile kurbağa arasında, 20. saniyede belirir */
+  .deer {
+    top: 50%; translate: 0 -50%;
+    width: clamp(130px, 11vw, 230px);
+    opacity: 0; transition: opacity .5s steps(4);
+  }
   .deer.goster { opacity: 1; }
   .deer-left { left: 7%; }
   .deer-right { right: 7%; transform: scaleX(-1); }
@@ -108,30 +113,49 @@
   #bitis-kutu span { display: inline-block; font-size: 14px; padding: 14px 18px; background: #e63946; border: 4px solid #fff; }
   #bitis-kutu:hover span { background: #ff6b76; }
 
-  /* Spam Noel Baba pencereleri */
+  /* Spam Noel Baba pencereleri (bitiş) */
   .reklam { position: fixed; background: #fff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; pointer-events: none; animation: pop .15s steps(2) both; }
   .reklam-baslik { background: #0000aa; color: #fff; font-size: 8px; padding: 6px; display: flex; justify-content: space-between; }
   .reklam img { display: block; width: 100%; }
 
-  /* Mobil Uyumluluk */
+  /* Şarkı sırasında rastgele çıkan eğlenceli gif'ler */
+  .spam {
+    position: fixed; z-index: 0; pointer-events: none;
+    animation: spamAnim 2.6s both;
+  }
+  .spam img { display: block; width: 100%; height: auto; }
+  .spam.cerceveli { border: 3px solid #fff; box-shadow: 5px 5px 0 #000; background: #000; }
+  .spam.cerceveli img { image-rendering: auto; }
+  @keyframes spamAnim {
+    0%   { transform: scale(.2) rotate(-12deg); opacity: 0; animation-timing-function: steps(3); }
+    12%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+    85%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; animation-timing-function: steps(3); }
+    100% { transform: scale(.2) rotate(12deg); opacity: 0; }
+  }
+
+  /* ---------- Mobil: ağaç küçülür, gif'ler ağacın iki yanındaki boşluğa sığar ---------- */
   @media (max-width: 768px) {
-    .rat-top {
-      width: 100px;
-      top: 10vh;
+    body.oynuyor { justify-content: flex-start; }
+    #sahne { padding-top: 54px; }
+    #console {
+      font-family: 'Courier New', Courier, monospace; /* iOS'un "monospace" küçültmesini engeller */
+      font-size: min(3.3vw, 22px);
+      margin-top: 0;
     }
-    .rat-top-left { left: 2%; }
-    .rat-top-right { right: 2%; }
+    /* Sözler alttaki kurbağaların altına girmesin */
+    #sozler, #alt-kutu { width: 100%; padding: 0 16vw; }
 
-    .peepo-bottom {
-      width: 60px;
-      bottom: 80px;
-    }
-    .peepo-bottom-left { left: 5%; }
-    .peepo-bottom-right { right: 5%; }
+    .rat-top { width: 17vw; top: 60px; }
+    .rat-top-left { left: 1.5vw; }
+    .rat-top-right { right: 1.5vw; }
 
-    .deer { width: 100px; margin-top: -50px; }
-    .deer-left { left: 3%; }
-    .deer-right { right: 3%; }
+    .deer { width: 17vw; top: 190px; translate: none; }
+    .deer-left { left: 1.5vw; }
+    .deer-right { right: 1.5vw; }
+
+    .peepo-bottom { width: 13vw; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+    .peepo-bottom-left { left: 3vw; }
+    .peepo-bottom-right { right: 3vw; }
   }
 </style>
 </head>
@@ -166,7 +190,7 @@
   <button id="ses-butonu" onclick="sesDegistir()">SES: AÇIK</button>
 </div>
 
-<audio id="muzik" src="muzik.wav"></audio>
+<audio id="muzik" src="muzik.wav" playsinline></audio>
 
 <!-- Bitiş paneli -->
 <div id="bitis">
@@ -178,14 +202,6 @@
 
 <script>
 
-/* =====================================================================
-   BURAYA KENDİ SÖZ BLOĞUNU YAPIŞTIR
-   Eski dosyandaki HAM_SOZLER içindeki her şeyi (ters tırnaklar arası)
-   aşağıdaki iki ters tırnağın arasına koy. Biçim:
-     0.01 ilk satır
-     0.03 ikinci satır
-     (parantezle başlayan satırlar alt söz olur)
-   ===================================================================== */
 const HAM_SOZLER = `
 0.01 I mean, where the fuck should I really even start?
 0.03 I got hoes that I′m keepin' in the dark
@@ -235,15 +251,18 @@ const HAM_SOZLER = `
 1.01 (But the very next day, you gave it away, gave it away)
 1.06 (This year, to save me from tears)
 1.10 (I′ll give it to someone special)
+
+
 `;
 
-const SARKI_SURESI = 78; // 1 dk 18 sn
+
+const SOZ_METNI = (typeof HAM_SOZLER !== 'undefined') ? HAM_SOZLER : '';
 
 (function () {
   const girdi = document.getElementById('soz-girdi');
   const yardim = document.getElementById('giris-yardim');
-  if (HAM_SOZLER.trim()) {
-    // Sözler kodun içinde hazır: ziyaretçiye sadece Başlat butonu görünür
+  if (SOZ_METNI.trim()) {
+    // Sözler hazır: ziyaretçiye sadece Başlat butonu görünür
     girdi.style.display = 'none';
     yardim.style.display = 'none';
   } else {
@@ -305,12 +324,6 @@ function grupOlustur(g, idx, durum) {
     ana.appendChild(s);
   });
   kap.appendChild(ana);
-  if (g.sub && durum === 'simdi') {
-    const a = document.createElement('div');
-    a.className = 'alt-soz';
-    a.textContent = g.sub;
-    kap.appendChild(a);
-  }
   return kap;
 }
 
@@ -330,11 +343,12 @@ function sozleriCiz(idx) {
 const muzik = document.getElementById('muzik');
 
 const DEER_ZAMANI = 20;        // geyik kaçıncı saniyede gelsin
-const YENIDEN_GECIKME = 1500;  // Noel Baba spamı kaç ms sürsün, sonra şarkı yeniden başlasın
+const YENIDEN_GECIKME = 2500;  // Noel Baba spamı kaç ms sürsün (2-3 sn), sonra şarkı yeniden başlasın
 const deerler = document.querySelectorAll('.deer');
 const bitis = document.getElementById('bitis');
 const sesBtn = document.getElementById('ses-butonu');
 let tetiklendi = false;
+let bitisZamani = 0;
 let zSayac = 100;
 
 /* Ses aç/kapa */
@@ -344,15 +358,19 @@ function sesDegistir() {
   sesBtn.classList.toggle('kapali', muzik.muted);
 }
 
-/* Şarkı bitince paneli aç */
+/* Şarkı bitince paneli aç (otomatik yeniden başlamaz, sadece tıklayınca) */
 muzik.addEventListener('ended', () => {
   tetiklendi = false;
+  bitisZamani = performance.now();
+  spamTemizle();
   bitis.style.display = 'flex';
 });
 
-/* Reklam gibi rastgele yerde açılan Noel Baba penceresi */
+/* Bitişte: reklam gibi rastgele yerde açılan Noel Baba penceresi */
 function reklamEkle() {
-  const w = 140 + Math.random() * 120;
+  const mobil = innerWidth <= 768;
+  const taban = mobil ? innerWidth * 0.3 : 170;
+  const w = taban + Math.random() * taban * 0.9;
   const r = document.createElement('div');
   r.className = 'reklam';
   r.style.width = w + 'px';
@@ -363,23 +381,67 @@ function reklamEkle() {
   document.body.appendChild(r);
 }
 
-/* Üstüne gelince / basınca: spam başlar, 1.5 sn sonra şarkı yeniden başlar */
+/* SADECE TIKLAYINCA / DOKUNUNCA: spam başlar, 2.5 sn sonra şarkı yeniden başlar */
 function yeniden() {
   if (tetiklendi) return;
+  if (performance.now() - bitisZamani < 600) return; // panel yeni açıldıysa yanlışlıkla tetiklenmesin
   tetiklendi = true;
   reklamEkle();
-  const spam = setInterval(reklamEkle, 120);
+  const spam = setInterval(reklamEkle, 110);
   setTimeout(() => {
     clearInterval(spam);
     document.querySelectorAll('.reklam').forEach(r => r.remove());
     bitis.style.display = 'none';
     aktif = -2; altAktif = -2;
+    sonrakiSpam = 0;
     muzik.currentTime = 0;
     muzik.play().catch(() => {});
   }, YENIDEN_GECIKME);
 }
-['mouseenter', 'pointerdown'].forEach(o =>
-  document.getElementById('bitis-kutu').addEventListener(o, yeniden));
+document.getElementById('bitis-kutu').addEventListener('click', yeniden);
+
+/* ---------- Şarkı sırasında rastgele spam gif'ler ---------- */
+const SPAM_GIFLER = [
+  { src: 'vibingcat.gif', k: 1.0, oran: 1 },
+  { src: 'cat.gif',       k: 1.0, oran: 1 },
+  { src: 'scooba.gif',    k: 1.2, oran: 1 },
+  { src: 'goku.gif',      k: 2.2, oran: 313 / 540 },
+  { src: 'oshino.gif',    k: 1.8, oran: 332 / 498, cerceve: true }
+];
+const SPAM_BASLANGIC = 4;  // şarkının kaçıncı saniyesinden sonra başlasın
+const SPAM_MAX = 4;        // aynı anda en fazla kaç tane
+let sonrakiSpam = 0;
+let sonSpamIdx = -1;
+
+function spamEkle() {
+  if (document.querySelectorAll('.spam').length >= SPAM_MAX) return;
+  let i;
+  do { i = Math.floor(Math.random() * SPAM_GIFLER.length); } while (i === sonSpamIdx);
+  sonSpamIdx = i;
+  const g = SPAM_GIFLER[i];
+
+  const mobil = innerWidth <= 768;
+  const taban = mobil ? innerWidth * 0.22 : Math.min(190, Math.max(110, innerWidth * 0.09));
+  const w = Math.min(innerWidth * 0.6, taban * g.k * (0.85 + Math.random() * 0.5));
+  const h = w * g.oran;
+
+  const el = document.createElement('div');
+  el.className = 'spam' + (g.cerceve ? ' cerceveli' : '');
+  el.style.width = w + 'px';
+  el.style.left = Math.max(0, Math.random() * (innerWidth - w)) + 'px';
+  el.style.top = Math.max(0, Math.random() * (innerHeight - h - 10)) + 'px';
+  el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(1) + 'deg');
+  const img = document.createElement('img');
+  img.src = g.src;
+  img.alt = '';
+  el.appendChild(img);
+  el.addEventListener('animationend', () => el.remove());
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3500); // her ihtimale karşı
+}
+function spamTemizle() {
+  document.querySelectorAll('.spam').forEach(e => e.remove());
+}
 
 /* ---------- Müzikle senkron döngü ---------- */
 function dongu() {
@@ -408,20 +470,30 @@ function dongu() {
   }
   // Geyikler 20. saniyede gelir, şarkı baştan başlayınca tekrar gizlenir
   deerler.forEach(d => d.classList.toggle('goster', t >= DEER_ZAMANI));
+
+  // Rastgele spam gif'ler
+  if (!muzik.paused && !muzik.ended && t >= SPAM_BASLANGIC) {
+    const simdi = performance.now();
+    if (simdi >= sonrakiSpam) {
+      spamEkle();
+      sonrakiSpam = simdi + 900 + Math.random() * 900;
+    }
+  }
   requestAnimationFrame(dongu);
 }
 
 /* ---------- Başlat ---------- */
 function baslat() {
   const girdi = document.getElementById('soz-girdi');
-  const kaynak = HAM_SOZLER.trim() ? HAM_SOZLER : girdi.value;
+  const kaynak = SOZ_METNI.trim() ? SOZ_METNI : girdi.value;
   const akis = sozleriHazirla(kaynak);
   gruplar = akis.ana;
   altlar = akis.alt;
-  if (!gruplar.length) { alert('Söz bulunamadı. HAM_SOZLER içine (ters tırnak ` ` arasına) "0.01 söz" biçiminde ekle.'); return; }
-  if (!HAM_SOZLER.trim()) { try { localStorage.setItem('mutluyillar-sozler', girdi.value); } catch (e) {} }
+  if (!gruplar.length) { alert('Söz bulunamadı. sozler.js içine "0.01 söz" biçiminde ekle ya da kutuya yapıştır.'); return; }
+  if (!SOZ_METNI.trim()) { try { localStorage.setItem('mutluyillar-sozler', girdi.value); } catch (e) {} }
   aktif = -2;
   altAktif = -2;
+  document.body.classList.add('oynuyor');
   document.getElementById('giris').style.display = 'none';
   document.getElementById('sahne').style.display = 'flex';
   muzik.play();
