@@ -2,292 +2,152 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mutlu Yıllar!</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  :root { 
-    --pixel: 'Press Start 2P', 'Courier New', monospace; 
-  }
+  :root { --pixel: 'Press Start 2P', 'Courier New', monospace; }
   * { box-sizing: border-box; }
-  
-  html, body { 
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    position: fixed;
+  html, body { height: 100%; margin: 0; }
+  body {
     background: #0b0b1a;
     color: #fff;
     font-family: var(--pixel);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden;
     image-rendering: pixelated;
     -webkit-text-size-adjust: 100%;
-    -webkit-touch-callout: none;
-    user-select: none;
   }
-
-  #kar { 
-    position: fixed; 
-    inset: 0; 
-    width: 100%; 
-    height: 100%; 
-    pointer-events: none; 
-    z-index: 0; 
-  }
-
-  /* GİRİŞ EKRANI */
-  #giris { 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    gap: 14px; 
-    width: 90%; 
-    max-width: 600px; 
-    z-index: 10; 
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  }
-  #giris p { 
-    font-size: clamp(9px, 2vw, 11px); 
-    line-height: 1.8; 
-    text-align: center; 
-    color: #bbb; 
-    margin: 0; 
-  }
-  #soz-girdi {
-    width: 100%; 
-    height: 35dvh; 
-    resize: none; 
-    background: #000; 
-    color: #00ff55;
-    border: 4px solid #fff; 
-    padding: 10px; 
-    font-family: monospace; 
-    font-size: 13px;
-  }
+  #kar { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
   #baslat-butonu {
-    font-family: var(--pixel); 
-    font-size: 13px; 
-    padding: 16px 24px; 
-    cursor: pointer;
-    background: #e63946; 
-    color: #fff; 
-    border: 4px solid #fff; 
-    box-shadow: 4px 4px 0 #000; 
-    text-transform: uppercase;
+    font-family: var(--pixel); font-size: 14px; padding: 18px 22px; cursor: pointer;
+    background: #e63946; color: #fff; border: 4px solid #fff; border-radius: 0;
+    box-shadow: 6px 6px 0 #000; text-transform: uppercase; z-index: 2;
   }
-  #baslat-butonu:active { 
-    transform: translate(2px, 2px); 
-    box-shadow: 2px 2px 0 #000; 
-  }
+  #baslat-butonu:active { transform: translate(3px,3px); box-shadow: 3px 3px 0 #000; }
 
-  /* OYNATMA SAHNESİ */
-  #sahne { 
-    display: none; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: space-between;
-    z-index: 2; 
-    width: 100%; 
-    height: 100dvh;
-    padding-top: max(40px, env(safe-area-inset-top));
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  #giris { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 92%; max-width: 640px; z-index: 2; }
+  #giris p { font-size: 9px; line-height: 1.8; text-align: center; color: #bbb; margin: 0; }
+  #soz-girdi {
+    width: 100%; height: 38vh; resize: vertical; background: #000; color: #00ff55;
+    border: 4px solid #fff; border-radius: 0; padding: 10px; font-family: monospace; font-size: 14px;
   }
-
+  #sahne { display: none; flex-direction: column; align-items: center; z-index: 1; width: 100%; }
   #console {
-    white-space: pre; 
-    font-family: 'Courier New', Courier, monospace; 
-    font-size: clamp(8px, 2.5vw, 15px); 
-    line-height: 1.1;
-    text-align: center;
-    margin: 0 auto;
-    max-width: 100vw;
+    white-space: pre; font-family: monospace; font-size: 18px; line-height: 1.2;
+    margin-top: 10vh;
   }
   .green { color: #00FF00; } .red { color: #FF0000; } .yellow { color: #FFFF00; }
   .cyan { color: #00FFFF; } .magenta { color: #FF00FF; } .brown { color: #A52A2A; }
 
-  /* SÖZ ALANI */
-  #soz-alani {
-    width: 90%;
-    max-width: 750px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 140px;
-    margin-bottom: max(10px, env(safe-area-inset-bottom));
-  }
   #sozler {
-    width: 100%;
-    text-align: center; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 8px; 
-    align-items: center;
+    margin-top: 22px; width: 94%; max-width: 820px; min-height: 120px;
+    text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center;
     font-family: var(--pixel);
   }
   .grup { transition: opacity .25s; }
-  .grup.onceki, .grup.sonraki { opacity: .25; font-size: clamp(8px, 1.8vw, 11px); }
+  .grup.onceki, .grup.sonraki { opacity: .22; font-size: 9px; }
   .grup.onceki .kelime, .grup.sonraki .kelime { color: #8a8aa0 !important; }
-  .grup.simdi { font-size: clamp(10px, 2.2vw, 16px); line-height: 1.6; }
+  .grup.simdi { font-size: clamp(11px, 2.4vw, 17px); line-height: 1.7; }
   .kelime {
-    display: inline-block; 
-    margin: 0 .25em; 
-    text-shadow: 2px 2px 0 #000;
+    display: inline-block; margin: 0 .3em; text-shadow: 3px 3px 0 #000;
     animation: pop .25s steps(3) both;
   }
-  @keyframes pop { from { transform: translateY(-6px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
-  
-  #alt-kutu { 
-    width: 100%; 
-    min-height: 45px; 
-    margin-top: 4px; 
-    text-align: center; 
-  }
+  @keyframes pop { from { transform: translateY(-8px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  #alt-kutu { width: 94%; max-width: 820px; min-height: 80px; margin-top: 6px; text-align: center; }
   .alt-soz {
-    line-height: 1.5;
-    font-size: clamp(11px, 2.5vw, 18px);
+    margin-top: 8px; line-height: 1.7;
+    font-size: clamp(13px, 2.9vw, 20px);
     color: #ffd6f0;
-    text-shadow: 2px 2px 0 #000, 0 0 10px #ff4df0;
-    animation: pop .3s steps(3) both;
+    text-shadow: 3px 3px 0 #000, 0 0 14px #ff4df0, 0 0 28px #ff4df0aa;
+    animation: pop .3s steps(3) .15s both;
   }
 
-  /* SABİT GIF'LER */
   .gif-container {
     position: fixed;
     z-index: 1;
     pointer-events: none;
   }
 
-  /* Fareler */
   .rat-top {
-    top: max(35px, env(safe-area-inset-top));
-    width: clamp(55px, 11vw, 180px);
+    top: 40px;
+    width: clamp(130px, 12vw, 250px);
     mix-blend-mode: screen;
   }
-  .rat-top-left { left: 2%; }
-  .rat-top-right { right: 2%; transform: scaleX(-1); }
+  .rat-top-left { left: 5%; }
+  .rat-top-right { right: 5%; transform: scaleX(-1); }
 
-  /* Peepo Christmas */
   .peepo-bottom {
-    bottom: max(15px, env(safe-area-inset-bottom));
-    width: clamp(45px, 8vw, 130px);
+    bottom: 50px;
+    width: clamp(90px, 7.5vw, 160px);
   }
-  .peepo-bottom-left { left: 3%; }
-  .peepo-bottom-right { right: 3%; transform: scaleX(-1); }
+  .peepo-bottom-left { left: 10%; }
+  .peepo-bottom-right { right: 10%; transform: scaleX(-1); }
 
-  /* Geyikler */
   .deer {
-    top: 45dvh; 
-    transform: translateY(-50%);
-    width: clamp(55px, 10vw, 170px);
-    opacity: 0; 
-    transition: opacity .5s steps(4);
+    top: 50%; translate: 0 -50%;
+    width: clamp(130px, 11vw, 230px);
+    opacity: 0; transition: opacity .5s steps(4);
   }
   .deer.goster { opacity: 1; }
-  .deer-left { left: 2%; }
-  .deer-right { right: 2%; transform: scaleX(-1); }
+  .deer-left { left: 7%; }
+  .deer-right { right: 7%; transform: scaleX(-1); }
 
-  /* SES BUTONU */
   #ses-butonu {
-    position: fixed; 
-    top: max(8px, env(safe-area-inset-top)); 
-    left: 50%; 
-    transform: translateX(-50%); 
-    z-index: 10;
-    font-family: var(--pixel); 
-    font-size: 9px; 
-    padding: 8px 10px; 
-    cursor: pointer;
-    background: #000; 
-    color: #00ff55; 
-    border: 2px solid #fff; 
-    box-shadow: 3px 3px 0 #000;
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+    font-family: var(--pixel); font-size: 10px; padding: 10px 12px; cursor: pointer;
+    background: #000; color: #00ff55; border: 3px solid #fff; border-radius: 0; box-shadow: 4px 4px 0 #000;
   }
   #ses-butonu.kapali { color: #ff3b3b; }
 
-  /* BİTİŞ PANELİ */
-  #bitis { 
-    position: fixed; 
-    inset: 0; 
-    z-index: 30; 
-    display: none; 
-    align-items: center; 
-    justify-content: center; 
-    background: rgba(11,11,26,.88); 
-  }
-  #bitis-kutu { 
-    text-align: center; 
-    padding: 24px 20px; 
-    background: #000; 
-    border: 4px solid #fff; 
-    box-shadow: 5px 5px 0 #e63946; 
-    cursor: pointer; 
-    max-width: 85%; 
-  }
-  #bitis-kutu h1 { 
-    font-size: clamp(14px, 3.5vw, 24px); 
-    color: #ffe600; 
-    margin: 0 0 16px; 
-    line-height: 1.4; 
-  }
-  #bitis-kutu span { 
-    display: inline-block; 
-    font-size: 12px; 
-    padding: 12px 16px; 
-    background: #e63946; 
-    border: 3px solid #fff; 
-  }
+  #bitis { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(11,11,26,.88); }
+  #bitis-kutu { text-align: center; padding: 28px 24px; background: #000; border: 4px solid #fff; box-shadow: 6px 6px 0 #e63946; cursor: pointer; max-width: 90%; }
+  #bitis-kutu h1 { font-size: clamp(16px, 3vw, 26px); color: #ffe600; margin: 0 0 20px; line-height: 1.5; }
+  #bitis-kutu span { display: inline-block; font-size: 14px; padding: 14px 18px; background: #e63946; border: 4px solid #fff; }
+  #bitis-kutu:hover span { background: #ff6b76; }
 
-  /* SPAM REKLAMLAR (Bitişteki Noel Baba) */
-  .reklam { 
-    position: fixed; 
-    background: #fff; 
-    border: 3px solid #000; 
-    box-shadow: 4px 4px 0 #000; 
-    pointer-events: none; 
-    animation: pop .15s steps(2) both; 
-  }
-  .reklam-baslik { 
-    background: #0000aa; 
-    color: #fff; 
-    font-size: 8px; 
-    padding: 4px; 
-    display: flex; 
-    justify-content: space-between; 
-  }
-  .reklam img { display: block; width: 100%; height: auto; }
+  .reklam { position: fixed; background: #fff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; pointer-events: none; animation: pop .15s steps(2) both; }
+  .reklam-baslik { background: #0000aa; color: #fff; font-size: 8px; padding: 6px; display: flex; justify-content: space-between; }
+  .reklam img { display: block; width: 100%; }
 
-  /* EĞLENCELİ SPAM GIF'LER (Şarkı esnasında Noel Baba HARİÇ) */
   .spam {
-    position: fixed; 
-    z-index: 3; 
-    pointer-events: none;
+    position: fixed; z-index: 0; pointer-events: none;
     animation: spamAnim 2.6s both;
   }
   .spam img { display: block; width: 100%; height: auto; }
-  .spam.cerceveli { border: 3px solid #fff; box-shadow: 4px 4px 0 #000; background: #000; }
-  
+  .spam.cerceveli { border: 3px solid #fff; box-shadow: 5px 5px 0 #000; background: #000; }
+  .spam.cerceveli img { image-rendering: auto; }
   @keyframes spamAnim {
-    0%   { transform: scale(.2) rotate(-10deg); opacity: 0; }
-    15%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
-    85%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
-    100% { transform: scale(.2) rotate(10deg); opacity: 0; }
+    0%   { transform: scale(.2) rotate(-12deg); opacity: 0; animation-timing-function: steps(3); }
+    12%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+    85%  { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; animation-timing-function: steps(3); }
+    100% { transform: scale(.2) rotate(12deg); opacity: 0; }
   }
 
-  /* MOBİL SPESİFİK UYARLAMALAR */
   @media (max-width: 768px) {
-    #sahne {
-      padding-top: max(45px, env(safe-area-inset-top));
+    html, body { height: 100dvh; }
+    body.oynuyor { justify-content: flex-start; }
+    #sahne { padding-top: max(50px, calc(env(safe-area-inset-top, 0px) + 15px)); }
+    #console {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: min(3.3vw, 22px);
+      margin-top: 0;
     }
-    #soz-alani {
-      width: 96%;
-    }
+    #sozler, #alt-kutu { width: 100%; padding: 0 16vw; }
+
+    .rat-top { width: 17vw; top: max(45px, calc(env(safe-area-inset-top, 0px) + 10px)); }
+    .rat-top-left { left: 1.5vw; }
+    .rat-top-right { right: 1.5vw; }
+
+    .deer { width: 17vw; top: 190px; translate: none; }
+    .deer-left { left: 1.5vw; }
+    .deer-right { right: 1.5vw; }
+
+    .peepo-bottom { width: 13vw; bottom: max(50px, calc(env(safe-area-inset-bottom, 0px) + 50px)); }
+    .peepo-bottom-left { left: 3vw; }
+    .peepo-bottom-right { right: 3vw; }
+
+    #ses-butonu { top: max(10px, env(safe-area-inset-top, 0px)); }
   }
 </style>
 </head>
@@ -295,36 +155,32 @@
 
 <canvas id="kar"></canvas>
 
-<!-- Sabit Ekran GIF'leri -->
-<img src="rat-dance.jpg" class="gif-container rat-top rat-top-left" alt="Rat Left">
-<img src="rat-dance.jpg" class="gif-container rat-top rat-top-right" alt="Rat Right">
+<img src="rat-dance.jpg" class="gif-container rat-top rat-top-left" alt="Dancing Rat Left">
+<img src="rat-dance.jpg" class="gif-container rat-top rat-top-right" alt="Dancing Rat Right">
 
-<img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-left" alt="Peepo Left">
-<img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-right" alt="Peepo Right">
+<img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-left" alt="Peepo Christmas Left">
+<img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-right" alt="Peepo Christmas Right">
 
 <img src="deer.gif" class="gif-container deer deer-left" alt="Deer Left">
 <img src="deer.gif" class="gif-container deer deer-right" alt="Deer Right">
 
-<!-- Giriş Ekranı -->
 <div id="giris">
-  <p id="giris-yardim">Sözleri aşağıya yapıştırın (ör. 0.01 ilk satır).<br>Parantez ile başlayan satırlar alt söz olur.</p>
+  <p id="giris-yardim">Sözleri aşağıya yapıştır (her satır: zaman söz, ör. 0.01 ilk satır).<br>
+  Zaman damgası ayrı satırda, söz altında olsa da olur.<br>
+  Parantezle başlayan satırlar alt söz olur.</p>
   <textarea id="soz-girdi" spellcheck="false" placeholder="0.01 ..."></textarea>
   <button id="baslat-butonu" onclick="baslat()">&#9654; Başlat</button>
 </div>
 
-<!-- Sahne -->
 <div id="sahne">
   <div id="console"></div>
-  <div id="soz-alani">
-    <div id="sozler"></div>
-    <div id="alt-kutu"></div>
-  </div>
+  <div id="sozler"></div>
+  <div id="alt-kutu"></div>
   <button id="ses-butonu" onclick="sesDegistir()">SES: AÇIK</button>
 </div>
 
 <audio id="muzik" src="muzik.wav" playsinline></audio>
 
-<!-- Bitiş Paneli -->
 <div id="bitis">
   <div id="bitis-kutu">
     <h1>MUTLU YILLAR!</h1>
@@ -484,11 +340,10 @@ muzik.addEventListener('ended', () => {
   bitis.style.display = 'flex';
 });
 
-/* Bitiş Popup (Sadece burada Noel Baba yer alır) */
 function reklamEkle() {
   const mobil = innerWidth <= 768;
-  const taban = mobil ? innerWidth * 0.35 : 170;
-  const w = taban + Math.random() * taban * 0.8;
+  const taban = mobil ? innerWidth * 0.3 : 170;
+  const w = taban + Math.random() * taban * 0.9;
   const r = document.createElement('div');
   r.className = 'reklam';
   r.style.width = w + 'px';
@@ -517,16 +372,15 @@ function yeniden() {
 }
 document.getElementById('bitis-kutu').addEventListener('click', yeniden);
 
-/* Şarkı Esnasındaki Eğlenceli GIF'ler (Noel Baba YOK, Scooba +1 sn daha uzun) */
 const SPAM_GIFLER = [
-  { src: 'vibingcat.gif', k: 1.0, oran: 1, sure: 2.6 },
-  { src: 'cat.gif',       k: 1.0, oran: 1, sure: 2.6 },
-  { src: 'scooba.gif',    k: 1.2, oran: 1, sure: 3.6 }, // 1 saniye daha uzun kalır
-  { src: 'goku.gif',      k: 2.0, oran: 313 / 540, sure: 2.6 },
-  { src: 'oshino.gif',    k: 1.6, oran: 332 / 498, cerceve: true, sure: 2.6 }
+  { src: 'vibingcat.gif', k: 1.0, oran: 1 },
+  { src: 'cat.gif',       k: 1.0, oran: 1 },
+  { src: 'scooba.gif',    k: 1.2, oran: 1, ekstraSure: true },
+  { src: 'goku.gif',      k: 2.2, oran: 313 / 540 },
+  { src: 'oshino.gif',    k: 1.8, oran: 332 / 498, cerceve: true }
 ];
-const SPAM_BASLANGIC = 3;
-const SPAM_MAX = 3; 
+const SPAM_BASLANGIC = 4;
+const SPAM_MAX = 4;
 let sonrakiSpam = 0;
 let sonSpamIdx = -1;
 
@@ -538,34 +392,30 @@ function spamEkle() {
   const g = SPAM_GIFLER[i];
 
   const mobil = innerWidth <= 768;
-  const taban = mobil ? innerWidth * 0.22 : Math.min(170, Math.max(100, innerWidth * 0.08));
-  const w = Math.min(innerWidth * 0.55, taban * g.k * (0.85 + Math.random() * 0.4));
+  const taban = mobil ? innerWidth * 0.22 : Math.min(190, Math.max(110, innerWidth * 0.09));
+  const w = Math.min(innerWidth * 0.6, taban * g.k * (0.85 + Math.random() * 0.5));
   const h = w * g.oran;
 
   const el = document.createElement('div');
   el.className = 'spam' + (g.cerceve ? ' cerceveli' : '');
   el.style.width = w + 'px';
-  el.style.animationDuration = g.sure + 's';
+  el.style.left = Math.max(0, Math.random() * (innerWidth - w)) + 'px';
+  el.style.top = Math.max(0, Math.random() * (innerHeight - h - 10)) + 'px';
+  el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(1) + 'deg');
 
-  // Ekranın yan kenarlarına daha ağırlıklı dağıt (Ağacı/yazıyı tamamen kapatmasın)
-  let posX;
-  if (Math.random() < 0.5) {
-    posX = Math.random() * (innerWidth * 0.25);
-  } else {
-    posX = innerWidth - w - (Math.random() * (innerWidth * 0.25));
+  if (g.ekstraSure) {
+    el.style.animationDuration = '3.6s';
   }
 
-  el.style.left = Math.max(0, posX) + 'px';
-  el.style.top = Math.max(40, Math.random() * (innerHeight - h - 60)) + 'px';
-  el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(1) + 'deg');
-  
   const img = document.createElement('img');
   img.src = g.src;
   img.alt = '';
   el.appendChild(img);
-  
+  el.addEventListener('animationend', () => el.remove());
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), g.sure * 1000 + 200);
+
+  const kalmaSuresi = g.ekstraSure ? 4200 : 3200;
+  setTimeout(() => el.remove(), kalmaSuresi);
 }
 
 function spamTemizle() {
@@ -603,7 +453,7 @@ function dongu() {
     const simdi = performance.now();
     if (simdi >= sonrakiSpam) {
       spamEkle();
-      sonrakiSpam = simdi + 1000 + Math.random() * 1000;
+      sonrakiSpam = simdi + 900 + Math.random() * 900;
     }
   }
   requestAnimationFrame(dongu);
@@ -643,7 +493,7 @@ function tree() {
         }
         html += "\n";
     }
-    for(let j = 0; j < 3; j++) {
+    for(let j = 0; j < 4; j++) {
         html += "             <span class='brown'>=====</span>\n";
     }
     document.getElementById('console').innerHTML = html;
@@ -654,13 +504,13 @@ const ctx = kanvas.getContext('2d');
 let taneler = [];
 
 function karBoyutla() {
-  kanvas.width = window.innerWidth; 
-  kanvas.height = window.innerHeight;
-  taneler = Array.from({ length: Math.floor(window.innerWidth / 14) }, () => ({
+  kanvas.width = innerWidth; 
+  kanvas.height = innerHeight;
+  taneler = Array.from({ length: Math.floor(innerWidth / 12) }, () => ({
     x: Math.random() * kanvas.width,
     y: Math.random() * kanvas.height,
-    boy: Math.random() < 0.3 ? 5 : 3,
-    hiz: 0.5 + Math.random() * 1.2,
+    boy: Math.random() < 0.3 ? 6 : 3,
+    hiz: 0.6 + Math.random() * 1.4,
     salinim: Math.random() * Math.PI * 2
   }));
 }
@@ -678,7 +528,7 @@ function karCiz() {
   requestAnimationFrame(karCiz);
 }
 
-window.addEventListener('resize', karBoyutla);
+addEventListener('resize', karBoyutla);
 karBoyutla();
 karCiz();
 </script>
