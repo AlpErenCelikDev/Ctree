@@ -115,6 +115,7 @@
   }
 
   /* ---------- Telefon: DİKEY ---------- */
+  /* Ağacın yazı boyunu JS (agaciSigdir) ekrana göre ayarlar; buradaki değer yedek. */
   @media (max-width: 768px) and (orientation: portrait) {
     body.oynuyor { justify-content: flex-start; }
     #sahne {
@@ -124,8 +125,7 @@
     #console {
       font-family: 'Courier New', Courier, monospace;
       margin-top: 0; flex: none;
-      font-size: min(3.3vw, 1.8vh, 22px);
-      font-size: min(3.3vw, 1.8dvh, 22px);
+      font-size: min(5vw, 2.6vh, 28px);
     }
     #soz-alani { flex: none; }
     #sozler { margin-top: 8px; width: 100%; height: clamp(112px, 21vh, 170px); gap: 6px; padding: 0 4vw; }
@@ -201,8 +201,11 @@
 
 /* ============================================================
    SÖZLERİNİ BURAYA YAPIŞTIR
-   Eski dosyandaki HAM_SOZLER içindeki satırları kopyalayıp
-   aşağıdaki iki ` işaretinin arasına koy.
+   Satırları "zaman söz" biçiminde aşağıdaki iki ` işaretinin
+   arasına koy. Örnek:
+   0.01 İlk satır
+   0.05 İkinci satır
+   (Parantezle başlayan satır pembe alt söz olur)
    ============================================================ */
 const HAM_SOZLER = `
 0.01 I mean, where the fuck should I really even start?
@@ -439,18 +442,50 @@ function gifSec(t) {
   return torba.pop();
 }
 
-/* ---------- Yasak bölgeler: ağaç, sözler, ses butonu ---------- */
+/* ---------- Yasak bölgeler: ağaç (üçgen şekliyle), söz satırları, ses butonu ---------- */
 function kutu(sol, ust, sag, alt) { return { sol, ust, sag, alt }; }
 function kesisir(a, b) { return a.sol < b.sag && a.sag > b.sol && a.ust < b.alt && a.alt > b.ust; }
 
 function yasakBolgeler() {
-  const al = id => document.getElementById(id).getBoundingClientRect();
-  const agac = al('console'), soz = al('sozler'), alt = al('alt-kutu'), ses = al('ses-butonu');
-  return [
-    kutu(agac.left, agac.top, agac.right, agac.bottom),
-    kutu(soz.left, soz.top, soz.right, alt.bottom),
-    kutu(ses.left, ses.top, ses.right, ses.bottom)
-  ];
+  const bolgeler = [];
+  const ekle = r => bolgeler.push(kutu(r.left, r.top, r.right, r.bottom));
+
+  // Ağaç: dikdörtgen değil, satır satır üçgen şekli
+  const c = document.getElementById('console');
+  const r = c.getBoundingClientRect();
+  const satirH = parseFloat(getComputedStyle(c).fontSize) * 1.2; // line-height: 1.2
+  const harfW = r.width / 30;                                    // en geniş satır 30 karakter
+  const satir = (n, k0, k1) => bolgeler.push(kutu(
+    r.left + k0 * harfW, r.top + n * satirH,
+    r.left + k1 * harfW, r.top + (n + 1) * satirH));
+  satir(0, 15, 16);                                          // yıldız
+  for (let i = 0; i < 15; i++) satir(i + 1, 15 - i, 16 + i); // yapraklar
+  for (let n = 16; n < 20; n++) satir(n, 13, 18);            // gövde
+
+  // Sözler: kutunun tamamı değil, sadece gerçek yazı satırları
+  document.querySelectorAll('#sozler .grup').forEach(g => {
+    const satirlar = [];
+    g.querySelectorAll('.kelime').forEach(k => {
+      const b = k.getBoundingClientRect();
+      const s = satirlar.find(x => Math.abs(x.top - b.top) < b.height * 0.5);
+      if (s) {
+        s.left = Math.min(s.left, b.left); s.right = Math.max(s.right, b.right);
+        s.bottom = Math.max(s.bottom, b.bottom);
+      } else satirlar.push({ left: b.left, top: b.top, right: b.right, bottom: b.bottom });
+    });
+    satirlar.forEach(ekle);
+  });
+
+  // Pembe alt söz: satır satır
+  document.querySelectorAll('#alt-kutu .alt-soz').forEach(el => {
+    const rg = document.createRange();
+    rg.selectNodeContents(el);
+    [...rg.getClientRects()].forEach(ekle);
+  });
+
+  // Ses butonu
+  ekle(document.getElementById('ses-butonu').getBoundingClientRect());
+  return bolgeler;
 }
 
 /* Boş bir yer ara; sığmazsa gif'i küçültüp tekrar dene */
@@ -467,7 +502,7 @@ function yerBul(w, oran) {
     const enX = innerWidth - w - 2 * pay, enY = innerHeight - h - 2 * pay;
     if (enX < 0 || enY < 0) continue;
     let yedek = null; // ağaca/söze değmiyor ama başka gif'in üstünde
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 150; i++) {
       const x = pay + Math.random() * enX, y = pay + Math.random() * enY;
       const k = kutu(x - pay, y - pay, x + w + pay, y + h + pay);
       if (yasak.some(b => kesisir(k, b))) continue;
@@ -567,6 +602,7 @@ function baslat() {
   document.getElementById('sahne').style.display = 'flex';
   muzik.play().catch(() => {});
   tree();
+  agaciSigdir();
   setInterval(tree, 300);
   requestAnimationFrame(dongu);
 }
@@ -592,6 +628,23 @@ function tree() {
     }
     document.getElementById('console').innerHTML = html;
 }
+
+/* ---------- Telefon dikeyde ağacı ekrana göre büyüt ---------- */
+const dikeyMq = matchMedia('(max-width: 768px) and (orientation: portrait)');
+function agaciSigdir() {
+  const c = document.getElementById('console');
+  if (!dikeyMq.matches) { c.style.fontSize = ''; return; } // masaüstü/yatay: CSS'teki değer
+  const sahne = getComputedStyle(document.getElementById('sahne'));
+  const sozAlani = document.getElementById('soz-alani');
+  // gerçek harf genişliğini ölç (cihazdan cihaza değişir)
+  c.style.fontSize = '10px';
+  const oran = c.getBoundingClientRect().width / 30 / 10;
+  const enMax = innerWidth * 0.96 / (30 * oran);
+  const boyMax = (innerHeight - parseFloat(sahne.paddingTop) - parseFloat(sahne.paddingBottom)
+                  - sozAlani.offsetHeight - 6) / (20 * 1.2);
+  c.style.fontSize = Math.max(6, Math.min(enMax, boyMax, 28)).toFixed(2) + 'px';
+}
+addEventListener('resize', agaciSigdir);
 
 /* ---------- Kar yağışı (piksel kar taneleri) ---------- */
 const kanvas = document.getElementById('kar');
