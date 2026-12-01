@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: #0b0b1a; /* düz renk */
+    background: #0b0b1a;
     color: #fff;
     font-family: var(--pixel);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -34,7 +34,7 @@
   #sahne { display: none; flex-direction: column; align-items: center; z-index: 1; width: 100%; }
   #console {
     white-space: pre; font-family: monospace; font-size: 18px; line-height: 1.2;
-    margin-top: 10vh; /* Ağacı biraz aşağı alıp üst giflere yer açmak için */
+    margin-top: 10vh;
   }
   .green { color: #00FF00; } .red { color: #FF0000; } .yellow { color: #FFFF00; }
   .cyan { color: #00FFFF; } .magenta { color: #FF00FF; } .brown { color: #A52A2A; }
@@ -57,15 +57,11 @@
   #alt-kutu { width: 94%; max-width: 820px; min-height: 80px; margin-top: 6px; text-align: center; }
   .alt-soz {
     margin-top: 8px; line-height: 1.7;
-    font-size: clamp(13px, 2.9vw, 20px); /* ana sözden büyük */
+    font-size: clamp(13px, 2.9vw, 20px);
     color: #ffd6f0;
     text-shadow: 3px 3px 0 #000, 0 0 14px #ff4df0, 0 0 28px #ff4df0aa;
     animation: pop .3s steps(3) .15s both;
   }
-
-  /* 8-bit ilerleme çubuğu */
-  #bar-kap { margin-top: 18px; width: 80%; max-width: 480px; height: 14px; border: 3px solid #fff; background: #000; z-index: 2; position: relative;}
-  #bar { height: 100%; width: 0; background: repeating-linear-gradient(90deg,#00ff55 0 8px,#00c040 8px 10px); }
 
   /* GIF Stilleri */
   .gif-container {
@@ -73,39 +69,69 @@
     z-index: 1;
     pointer-events: none;
   }
-  
+
   /* Üstteki Fareler (Ağacın Yanları) */
   .rat-top {
     top: 50px;
-    width: 150px; /* Fareleri büyüttük */
-    mix-blend-mode: screen; 
+    width: 150px;
+    mix-blend-mode: screen;
   }
   .rat-top-left { left: 5%; }
   .rat-top-right { right: 5%; transform: scaleX(-1); }
 
-  /* Alttaki Peepo Christmas (Sözlerin Altı / Barın Üstü) */
+  /* Alttaki Peepo Christmas */
   .peepo-bottom {
-    bottom: 60px; /* İlerleme çubuğunun hemen üzerinde duracak şekilde ayarladık */
+    bottom: 60px;
     width: 80px;
   }
   .peepo-bottom-left { left: 10%; }
   .peepo-bottom-right { right: 10%; transform: scaleX(-1); }
 
+  /* Geyikler: fare (üst) ile kurbağa (alt) arasında, 20. saniyede belirir */
+  .deer { top: 50%; margin-top: -75px; width: 150px; opacity: 0; transition: opacity .5s steps(4); }
+  .deer.goster { opacity: 1; }
+  .deer-left { left: 7%; }
+  .deer-right { right: 7%; transform: scaleX(-1); }
+
+  /* Ses butonu */
+  #ses-butonu {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+    font-family: var(--pixel); font-size: 10px; padding: 10px 12px; cursor: pointer;
+    background: #000; color: #00ff55; border: 3px solid #fff; border-radius: 0; box-shadow: 4px 4px 0 #000;
+  }
+  #ses-butonu.kapali { color: #ff3b3b; }
+
+  /* Bitiş paneli */
+  #bitis { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(11,11,26,.88); }
+  #bitis-kutu { text-align: center; padding: 28px 24px; background: #000; border: 4px solid #fff; box-shadow: 6px 6px 0 #e63946; cursor: pointer; max-width: 90%; }
+  #bitis-kutu h1 { font-size: clamp(16px, 3vw, 26px); color: #ffe600; margin: 0 0 20px; line-height: 1.5; }
+  #bitis-kutu span { display: inline-block; font-size: 14px; padding: 14px 18px; background: #e63946; border: 4px solid #fff; }
+  #bitis-kutu:hover span { background: #ff6b76; }
+
+  /* Spam Noel Baba pencereleri */
+  .reklam { position: fixed; background: #fff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; pointer-events: none; animation: pop .15s steps(2) both; }
+  .reklam-baslik { background: #0000aa; color: #fff; font-size: 8px; padding: 6px; display: flex; justify-content: space-between; }
+  .reklam img { display: block; width: 100%; }
+
   /* Mobil Uyumluluk */
   @media (max-width: 768px) {
     .rat-top {
-      width: 100px; /* Mobilde makul bir büyüklükte tutuldu */
-      top: 10vh; /* Ağacın yanındaki işaretli kırmızı dairelere denk gelmesi için */
+      width: 100px;
+      top: 10vh;
     }
     .rat-top-left { left: 2%; }
     .rat-top-right { right: 2%; }
 
     .peepo-bottom {
       width: 60px;
-      bottom: 80px; /* Mobilde alt kırmızı daire bölgelerine yerleşecek */
+      bottom: 80px;
     }
     .peepo-bottom-left { left: 5%; }
     .peepo-bottom-right { right: 5%; }
+
+    .deer { width: 100px; margin-top: -50px; }
+    .deer-left { left: 3%; }
+    .deer-right { right: 3%; }
   }
 </style>
 </head>
@@ -121,6 +147,10 @@
 <img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-left" alt="Peepo Christmas Left">
 <img src="peepo-christmas.gif" class="gif-container peepo-bottom peepo-bottom-right" alt="Peepo Christmas Right">
 
+<!-- Ortadaki Geyikler (20. saniyede gelir) -->
+<img src="deer.gif" class="gif-container deer deer-left" alt="Deer Left">
+<img src="deer.gif" class="gif-container deer deer-right" alt="Deer Right">
+
 <div id="giris">
   <p id="giris-yardim">Sözleri aşağıya yapıştır (her satır: zaman söz, ör. 0.01 ilk satır).<br>
   Zaman damgası ayrı satırda, söz altında olsa da olur.<br>
@@ -133,13 +163,29 @@
   <div id="console"></div>
   <div id="sozler"></div>
   <div id="alt-kutu"></div>
-  <div id="bar-kap"><div id="bar"></div></div>
+  <button id="ses-butonu" onclick="sesDegistir()">SES: AÇIK</button>
 </div>
 
-<audio id="muzik" src="muzik.wav" loop></audio>
+<audio id="muzik" src="muzik.wav"></audio>
+
+<!-- Bitiş paneli -->
+<div id="bitis">
+  <div id="bitis-kutu">
+    <h1>MUTLU YILLAR!</h1>
+    <span>&#9654; Yeniden Başlat</span>
+  </div>
+</div>
 
 <script>
 
+/* =====================================================================
+   BURAYA KENDİ SÖZ BLOĞUNU YAPIŞTIR
+   Eski dosyandaki HAM_SOZLER içindeki her şeyi (ters tırnaklar arası)
+   aşağıdaki iki ters tırnağın arasına koy. Biçim:
+     0.01 ilk satır
+     0.03 ikinci satır
+     (parantezle başlayan satırlar alt söz olur)
+   ===================================================================== */
 const HAM_SOZLER = `
 0.01 I mean, where the fuck should I really even start?
 0.03 I got hoes that I′m keepin' in the dark
@@ -189,11 +235,9 @@ const HAM_SOZLER = `
 1.01 (But the very next day, you gave it away, gave it away)
 1.06 (This year, to save me from tears)
 1.10 (I′ll give it to someone special)
-
-
 `;
 
-const SARKI_SURESI = 78;
+const SARKI_SURESI = 78; // 1 dk 18 sn
 
 (function () {
   const girdi = document.getElementById('soz-girdi');
@@ -207,7 +251,7 @@ const SARKI_SURESI = 78;
     try { kayitli = localStorage.getItem('mutluyillar-sozler') || ''; } catch (e) {}
     girdi.value = kayitli;
   }
-})(); // 1 dk 18 sn
+})();
 
 /* ---------- Zaman çevirici: "1.10" -> 70, "0.055" -> 5.5 ---------- */
 function zamanCevir(s) {
@@ -282,10 +326,62 @@ function sozleriCiz(idx) {
   if (sonraki < gruplar.length) sozKutu.appendChild(grupOlustur(gruplar[sonraki], sonraki, 'sonraki'));
 }
 
-/* ---------- Müzikle senkron döngü ---------- */
+/* ---------- Müzik, geyik, ses, bitiş paneli ---------- */
 const muzik = document.getElementById('muzik');
-const bar = document.getElementById('bar');
 
+const DEER_ZAMANI = 20;        // geyik kaçıncı saniyede gelsin
+const YENIDEN_GECIKME = 1500;  // Noel Baba spamı kaç ms sürsün, sonra şarkı yeniden başlasın
+const deerler = document.querySelectorAll('.deer');
+const bitis = document.getElementById('bitis');
+const sesBtn = document.getElementById('ses-butonu');
+let tetiklendi = false;
+let zSayac = 100;
+
+/* Ses aç/kapa */
+function sesDegistir() {
+  muzik.muted = !muzik.muted;
+  sesBtn.textContent = muzik.muted ? 'SES: KAPALI' : 'SES: AÇIK';
+  sesBtn.classList.toggle('kapali', muzik.muted);
+}
+
+/* Şarkı bitince paneli aç */
+muzik.addEventListener('ended', () => {
+  tetiklendi = false;
+  bitis.style.display = 'flex';
+});
+
+/* Reklam gibi rastgele yerde açılan Noel Baba penceresi */
+function reklamEkle() {
+  const w = 140 + Math.random() * 120;
+  const r = document.createElement('div');
+  r.className = 'reklam';
+  r.style.width = w + 'px';
+  r.style.left = Math.max(0, Math.random() * (innerWidth - w)) + 'px';
+  r.style.top = Math.max(0, Math.random() * (innerHeight - w - 30)) + 'px';
+  r.style.zIndex = zSayac++;
+  r.innerHTML = '<div class="reklam-baslik">NOEL BABA.EXE <span>X</span></div><img src="noelbaba.gif" alt="Noel Baba">';
+  document.body.appendChild(r);
+}
+
+/* Üstüne gelince / basınca: spam başlar, 1.5 sn sonra şarkı yeniden başlar */
+function yeniden() {
+  if (tetiklendi) return;
+  tetiklendi = true;
+  reklamEkle();
+  const spam = setInterval(reklamEkle, 120);
+  setTimeout(() => {
+    clearInterval(spam);
+    document.querySelectorAll('.reklam').forEach(r => r.remove());
+    bitis.style.display = 'none';
+    aktif = -2; altAktif = -2;
+    muzik.currentTime = 0;
+    muzik.play().catch(() => {});
+  }, YENIDEN_GECIKME);
+}
+['mouseenter', 'pointerdown'].forEach(o =>
+  document.getElementById('bitis-kutu').addEventListener(o, yeniden));
+
+/* ---------- Müzikle senkron döngü ---------- */
 function dongu() {
   const t = muzik.currentTime;
   let yeni = -1;
@@ -310,8 +406,8 @@ function dongu() {
       kutu.appendChild(d);
     }
   }
-  const toplam = isFinite(muzik.duration) && muzik.duration > 0 ? muzik.duration : SARKI_SURESI;
-  bar.style.width = Math.min(100, (t / toplam) * 100) + '%';
+  // Geyikler 20. saniyede gelir, şarkı baştan başlayınca tekrar gizlenir
+  deerler.forEach(d => d.classList.toggle('goster', t >= DEER_ZAMANI));
   requestAnimationFrame(dongu);
 }
 
