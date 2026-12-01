@@ -113,6 +113,9 @@
   .fare { position: fixed; z-index: 0; pointer-events: none; mix-blend-mode: screen;
     animation: pop .25s steps(3) both, dans .5s steps(2) .3s infinite; }
   .fare img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .fare.sol { left: calc(var(--sol) + 6px); top: calc(var(--ust) + 6px); }
+  .fare.sag { right: calc(var(--sag) + 6px); top: calc(var(--ust) + 6px); }
+  .fare.sag img { transform: scaleX(-1); } /* içeri baksın */
   @keyframes dans {
     0%, 100% { transform: translateY(0) rotate(-7deg); }
     50%      { transform: translateY(-5px) rotate(7deg); }
@@ -264,7 +267,6 @@ const HAM_SOZLER = `
 1.01 (But the very next day, you gave it away, gave it away)
 1.06 (This year, to save me from tears)
 1.10 (I′ll give it to someone special)
-
 `;
 
 
@@ -422,7 +424,7 @@ function yeniden() {
 }
 document.getElementById('bitis-kutu').addEventListener('click', yeniden);
 
-/* ---------- Şarkı sırasında gif'ler: BİRER BİRER, üst üste binmeden (Noel Baba HARİÇ) ---------- */
+/* ---------- Şarkı sırasında gif'ler: üst üste binmeden (Noel Baba HARİÇ) ---------- */
 // k: boyut çarpanı (gif'in UZUN kenarı = taban x k), oran: yükseklik/genişlik, sure: ekranda kalma (sn)
 const NORMAL_SURE = 2.6;
 const SPAM_GIFLER = [
@@ -435,10 +437,10 @@ const SPAM_GIFLER = [
   { src: 'deer.gif',            k: 1.0, oran: 1, baslangic: DEER_ZAMANI }
 ];
 const SPAM_BASLANGIC = 4;        // şarkının kaçıncı saniyesinden sonra başlasın
-const SPAM_ARA = [150, 350];     // bir gif kaybolunca yenisi çıkana kadar geçen ms
-const AGAC_PAYI = 5;             // gif ağacın kenarından kaç karakter içeri girebilir (0 = hiç giremez)
-const FARE_SAYI_MOBIL = 6;       // boş yerlere konan dans eden fare sayısı
-const FARE_SAYI_PC = 10;
+const SPAM_ARALIK = [220, 420];  // yeni gif denemeleri arası ms
+const SPAM_MAX_MOBIL = 6;        // aynı anda en fazla gif (telefon)
+const SPAM_MAX_PC = 9;           // aynı anda en fazla gif (bilgisayar)
+const AGAC_PAYI = 1;             // gif ağacın kenarından kaç karakter içeri girebilir (0 = hiç giremez)
 let sonrakiSpam = 0;
 let fareHazir = false;
 let torba = [];                  // her gif sırayla çıksın diye karışık torba
@@ -513,12 +515,18 @@ function kutular(secici) {
   });
 }
 
-/* Boş yer ara: ekranı tara, geçerli yerlerden rastgele birini seç; sığmazsa küçült.
-   enKucuk: gif'in uzun kenarı bundan küçük olacaksa vazgeç (minik gif çıkmasın) */
+/* Boş yer ara: ekranı tara, geçerli yerlerden rastgele birini seç.
+   Başka gif/fareyle ASLA kesişmez. Sığmazsa küçültür ama enKucuk'ün altına inmez. */
 function yerBul(w, oran, enKucuk) {
   const yasak = yasakBolgeler(AGAC_PAYI, false);
-  const digerleri = kutular('.spam, .fare');
-  for (; Math.max(w, w * oran) >= enKucuk; w *= 0.88) {
+  const digerleri = kutular('.fare');
+  document.querySelectorAll('.spam').forEach(e => {   // tam boyutlarıyla (animasyondaki küçük haliyle değil)
+    const x = parseFloat(e.style.left), y = parseFloat(e.style.top);
+    const gw = parseFloat(e.style.width), gh = parseFloat(e.style.height);
+    const p = Math.max(gw, gh) * 0.06 + 3;
+    digerleri.push(kutu(x - p, y - p, x + gw + p, y + gh + p));
+  });
+  for (; Math.max(w, w * oran) >= enKucuk; w *= 0.9) {
     const h = w * oran;
     const pay = Math.max(w, h) * 0.06 + 3; // dönünce köşeler taşmasın
     const x1 = innerWidth - w - pay, y1 = innerHeight - h - pay;
@@ -527,8 +535,10 @@ function yerBul(w, oran, enKucuk) {
     const adaylar = [];
     for (let y = pay; y <= y1; y += adim) {
       for (let x = pay; x <= x1; x += adim) {
-        const k = kutu(x - pay, y - pay, x + w + pay, y + h + pay);
-        if (yasak.some(b => kesisir(k, b)) || digerleri.some(b => kesisir(k, b))) continue;
+        const kPay = kutu(x - pay, y - pay, x + w + pay, y + h + pay);
+        if (yasak.some(b => kesisir(kPay, b))) continue;
+        const k = kutu(x, y, x + w, y + h);
+        if (digerleri.some(b => kesisir(k, b))) continue;
         adaylar.push({ x, y, w, h });
       }
     }
@@ -537,77 +547,56 @@ function yerBul(w, oran, enKucuk) {
   return null;
 }
 
-function gifKaldir(el) {
-  if (!el.isConnected) return;
-  el.remove();
-  sonrakiSpam = performance.now() + SPAM_ARA[0] + Math.random() * (SPAM_ARA[1] - SPAM_ARA[0]);
-}
+function gifKaldir(el) { if (el.isConnected) el.remove(); }
 
 function spamEkle(t) {
-  const g = gifSec(t);
   const mobil = mobilMi();
-  const oran = g.resim.naturalWidth ? g.resim.naturalHeight / g.resim.naturalWidth : g.oran;
-  const taban = mobil ? Math.min(innerWidth, innerHeight) * 0.24
-                      : Math.min(200, Math.max(120, innerWidth * 0.1));
-  let s = taban * g.k * (0.92 + Math.random() * 0.16);      // uzun kenar
-  s = Math.min(s, innerHeight * 0.3, innerWidth * 0.4);
-  const yer = yerBul(s / Math.max(1, oran), oran, mobil ? 60 : 80);
-  if (!yer) { sonrakiSpam = performance.now() + 400; return; } // yer yok, azdan tekrar dene
-  const sure = g.sure || NORMAL_SURE;
+  const taban = mobil ? Math.min(innerWidth, innerHeight) * 0.22
+                      : Math.min(190, Math.max(110, innerWidth * 0.09));
+  for (let deneme = 0; deneme < 3; deneme++) { // sığmazsa başka şekilli gif dene
+    const g = gifSec(t);
+    const oran = g.resim.naturalWidth ? g.resim.naturalHeight / g.resim.naturalWidth : g.oran;
+    let s = taban * g.k * (0.92 + Math.random() * 0.16);   // uzun kenar
+    s = Math.min(s, innerHeight * 0.3, innerWidth * 0.4);
+    const yer = yerBul(s / Math.max(1, oran), oran, Math.max(mobil ? 52 : 72, s * 0.55));
+    if (!yer) { torba.unshift(g); continue; }
+    const sure = g.sure || NORMAL_SURE;
 
-  const el = document.createElement('div');
-  el.className = 'spam' + (g.cerceve ? ' cerceveli' : '');
-  el.style.width = yer.w + 'px';
-  el.style.height = yer.h + 'px';
-  el.style.left = yer.x + 'px';
-  el.style.top = yer.y + 'px';
-  el.style.animationDuration = sure + 's';
-  el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(1) + 'deg');
-  const img = document.createElement('img');
-  img.src = g.src;
-  img.alt = '';
-  el.appendChild(img);
-  el.addEventListener('animationend', () => gifKaldir(el));
-  document.body.appendChild(el);
-  setTimeout(() => gifKaldir(el), sure * 1000 + 500); // her ihtimale karşı
+    const el = document.createElement('div');
+    el.className = 'spam' + (g.cerceve ? ' cerceveli' : '');
+    el.style.width = yer.w + 'px';
+    el.style.height = yer.h + 'px';
+    el.style.left = yer.x + 'px';
+    el.style.top = yer.y + 'px';
+    el.style.animationDuration = sure + 's';
+    el.style.setProperty('--rot', (Math.random() * 16 - 8).toFixed(1) + 'deg');
+    const img = document.createElement('img');
+    img.src = g.src;
+    img.alt = '';
+    el.appendChild(img);
+    el.addEventListener('animationend', () => gifKaldir(el));
+    document.body.appendChild(el);
+    setTimeout(() => gifKaldir(el), sure * 1000 + 500); // her ihtimale karşı
+    return;
+  }
 }
 
-/* Boş yerlere (özellikle ekran kenarlarına) küçük, dans eden fareler */
+/* Üst köşelere iki büyük, dans eden fare (konumu CSS'te: .fare.sol / .fare.sag) */
 function fareleriDoldur() {
   document.querySelectorAll('.fare').forEach(e => e.remove());
-  const mobil = mobilMi();
-  const sayi = mobil ? FARE_SAYI_MOBIL : FARE_SAYI_PC;
-  const boyut = mobil ? Math.min(innerWidth, innerHeight) * 0.13
-                      : Math.min(72, Math.max(48, innerWidth * 0.04));
-  const yasak = yasakBolgeler(0, true);
-  const pay = 4, adim = Math.max(6, boyut / 4);
-  let aday = [];
-  for (let y = pay; y <= innerHeight - boyut - pay; y += adim) {
-    for (let x = pay; x <= innerWidth - boyut - pay; x += adim) {
-      const k = kutu(x - pay, y - pay, x + boyut + pay, y + boyut + pay);
-      if (yasak.some(b => kesisir(k, b))) continue;
-      aday.push({ x, y, skor: Math.min(x, innerWidth - x - boyut, y, innerHeight - y - boyut) });
-    }
-  }
-  const aralik = boyut * 0.3; // fareler arası boşluk
-  for (let n = 0; n < sayi && aday.length; n++) {
-    aday.sort((a, b) => a.skor - b.skor);                 // ekran kenarına yakın olanlar önce
-    const havuz = aday.slice(0, Math.max(1, Math.ceil(aday.length * 0.25)));
-    const a = havuz[Math.floor(Math.random() * havuz.length)];
-    const dolu = kutu(a.x - aralik, a.y - aralik, a.x + boyut + aralik, a.y + boyut + aralik);
-    aday = aday.filter(c => !kesisir(kutu(c.x, c.y, c.x + boyut, c.y + boyut), dolu));
+  const boyut = mobilMi() ? Math.min(innerWidth, innerHeight) * 0.26
+                          : Math.min(150, Math.max(90, innerWidth * 0.08));
+  ['sol', 'sag'].forEach((yan, i) => {
     const el = document.createElement('div');
-    el.className = 'fare';
+    el.className = 'fare ' + yan;
     el.style.width = el.style.height = boyut + 'px';
-    el.style.left = a.x + 'px';
-    el.style.top = a.y + 'px';
-    el.style.animationDelay = '0s, ' + (0.3 + Math.random() * 0.5).toFixed(2) + 's';
+    el.style.animationDelay = '0s, ' + (0.3 + i * 0.25) + 's';
     const img = document.createElement('img');
     img.src = 'rat-dance.jpg';
     img.alt = '';
     el.appendChild(img);
     document.body.appendChild(el);
-  }
+  });
 }
 
 function spamTemizle() {
@@ -640,10 +629,15 @@ function dongu() {
       kutu.appendChild(d);
     }
   }
-  // Gif'ler: birer birer, biri kaybolunca sıradaki çıkar; fareler boş yerlerde sabit
-  if (!muzik.paused && !muzik.ended && t >= SPAM_BASLANGIC) {
+  // Fareler köşelerde sabit; gifler boş yerlerde, üst üste binmeden
+  if (!muzik.paused && !muzik.ended) {
     if (!fareHazir) { fareHazir = true; fareleriDoldur(); }
-    if (!document.querySelector('.spam') && performance.now() >= sonrakiSpam) spamEkle(t);
+    const simdi = performance.now();
+    if (t >= SPAM_BASLANGIC && simdi >= sonrakiSpam &&
+        document.querySelectorAll('.spam').length < (mobilMi() ? SPAM_MAX_MOBIL : SPAM_MAX_PC)) {
+      sonrakiSpam = simdi + SPAM_ARALIK[0] + Math.random() * (SPAM_ARALIK[1] - SPAM_ARALIK[0]);
+      spamEkle(t);
+    }
   }
   requestAnimationFrame(dongu);
 }
